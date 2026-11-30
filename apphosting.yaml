@@ -27,3 +27,17 @@ env:
   - variable: CONNECT_PEERS
     value: "founderfit=https://founder-fit--founder-fit-6a455.us-east4.hosted.app,prismscore=https://www.prismscore.us"
     availability: [RUNTIME]
+
+  # Payments (Stripe Checkout, ScienceWerx Stripe account). With STRIPE_SECRET_KEY set,
+  # checkout goes to Stripe; the webhook at /api/webhooks/stripe confirms payments.
+  # REPORT_PAYWALL / COURSE_PAYWALL stay off until prices are confirmed; prices come
+  # from REPORT_PRICE_CENTS / COURSE_PRICE_CENTS (defaults in src/lib/payments.ts).
+  - variable: STRIPE_SECRET_KEY
+    secret: STRIPE_SECRET_KEY
+    availability: [RUNTIME]
+  - variable: STRIPE_WEBHOOK_SECRET
+    secret: STRIPE_WEBHOOK_SECRET
+    availability: [RUNTIME]
+  - variable: PAYMENTS_CURRENCY
+    value: usd
+    availability: [RUNTIME]

@@ -172,6 +172,7 @@ export function createStripeCheckout(o: {
     'line_items[0][price_data][product_data][description]': price.description,
     'metadata[user_id]': o.userId,
     'metadata[product]': o.product,
+    'metadata[app]': 'istartup',
     success_url: `${o.origin}/interview?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${o.origin}/interview?checkout=cancelled`,
   });

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import Link from 'next/link';
 import { motion, useInView } from 'framer-motion';
 import { Check } from 'lucide-react';
 
@@ -15,6 +16,7 @@ import {
   SAMPLE_STRENGTHS,
   toneFor,
 } from './data';
+import { FREE, FULL, PRICING_HREF } from './price';
 import {
   ASSESSMENT_HREF,
   Accent,
@@ -32,14 +34,7 @@ import {
  * from the example startup's answers run through the real scoring, and labelled as such.
  */
 
-const FREE = [`Your score out of ${MAX_SCORE}`, 'Your readiness band'];
-const FULL = [
-  'A result for every dimension',
-  'Key strengths and critical gaps',
-  'Priority actions, each with a next step',
-  'Every response you gave',
-  'PDF download',
-];
+
 
 /** `reportPrice`: the full report's price, formatted on the server from the payment config. */
 export function Pricing({ reportPrice }: { reportPrice: string }) {
@@ -61,10 +56,13 @@ export function Pricing({ reportPrice }: { reportPrice: string }) {
             <Tier name="Free" price="When you finish" items={FREE} />
             <Tier name="Full report" price={`${reportPrice}, one-time`} items={FULL} featured />
           </div>
-          <div className="mt-8">
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <ButtonLink href={ASSESSMENT_HREF} variant="ink" arrow className="h-[54px]">
               Start your assessment
             </ButtonLink>
+            <Link href={PRICING_HREF} className="text-[15px] font-semibold text-ink underline-offset-4 hover:underline">
+              Pricing details
+            </Link>
           </div>
         </div>
 
@@ -76,7 +74,7 @@ export function Pricing({ reportPrice }: { reportPrice: string }) {
   );
 }
 
-function Tier({ name, price, items, featured = false }: { name: string; price: string; items: string[]; featured?: boolean }) {
+export function Tier({ name, price, items, featured = false }: { name: string; price: string; items: string[]; featured?: boolean }) {
   return (
     <div className={cn('bi-glass rounded-card p-5', featured && 'border-funder/40')}>
       <h3 className="bi-h3 text-ink">{name}</h3>

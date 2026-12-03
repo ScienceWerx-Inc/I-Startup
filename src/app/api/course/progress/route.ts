@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { lms } from '@/brico/lms';
 import { currentUser } from '@/lib/account';
-import { reportIdFor } from '@/lib/gap-course/service';
+import { CourseError, getOpenJob, reportIdFor } from '@/lib/gap-course/service';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,6 +26,10 @@ export async function POST(request: Request) {
   }
 
   try {
+    // Enrolment alone is not enough: the course must be paid for (or granted by an admin).
+    if (!(await getOpenJob(user.id, reportIdFor(parsed.data.courseId)!))) {
+      return Response.json({ error: 'This lesson is not available to you.' }, { status: 404 });
+    }
     const result = await lms().completeLesson({
       courseId: parsed.data.courseId,
       userId: user.id,
@@ -37,6 +41,7 @@ export async function POST(request: Request) {
     }
     return Response.json({ percent: result.progress.percent, complete: result.completion.complete });
   } catch (error) {
+    if (error instanceof CourseError) return Response.json({ error: error.message }, { status: error.status });
     console.error('Failed to complete lesson:', error);
     return Response.json({ error: 'Could not save your progress.' }, { status: 500 });
   }

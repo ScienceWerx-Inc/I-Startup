@@ -30,7 +30,8 @@ env:
 
   # Payments (Stripe Checkout, ScienceWerx Stripe account). With STRIPE_SECRET_KEY set,
   # checkout goes to Stripe; the webhook at /api/webhooks/stripe confirms payments.
-  # REPORT_PAYWALL / COURSE_PAYWALL stay off until prices are confirmed; prices come
+  # REPORT_PAYWALL stays off until prices are confirmed. The course has no switch: it
+  # starts only after the one-time full-report payment (src/lib/payments.ts). Prices come
   # from REPORT_PRICE_CENTS / COURSE_PRICE_CENTS (defaults in src/lib/payments.ts).
   - variable: STRIPE_SECRET_KEY
     secret: STRIPE_SECRET_KEY

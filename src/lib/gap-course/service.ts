@@ -6,7 +6,7 @@ import { questionKeyId, type AnswerKey, type Assessment, type Question, type Que
 import type { Course, CurriculumSection, LessonContent } from '@/features/lms/domain';
 import { companyForUser, ensureCompany, getCompany, isMember, memberUserIds, type Company } from '@/lib/company';
 import { col, db, isAlreadyExists, nowIso } from '@/lib/db';
-import { courseAccess, entitlements } from '@/lib/payments';
+import { courseAccess } from '@/lib/payments';
 import type { StartupProfile } from '@/modules/istartup-score/assessment/bank';
 import type { Answers } from '@/modules/istartup-score/assessment/scoring';
 
@@ -116,6 +116,29 @@ export async function getJob(userId: string, reportId: string): Promise<CourseJo
   return isMember(await jobCompany(job), userId) ? job : null;
 }
 
+/**
+ * Whether a course is open: the free version has no course, so it starts only after the
+ * founder it was built for has made the one-time payment. A course an admin built for a
+ * founder from the console is a grant and stays open. Co-founders take the lead's course
+ * on the lead's payment.
+ */
+export async function courseUnlocked(job: Pick<CourseJob, 'user_id' | 'created_by'>): Promise<boolean> {
+  if (job.created_by) return true;
+  return courseAccess(job.user_id);
+}
+
+export const COURSE_LOCKED_MESSAGE = 'The course starts after the one-time payment.';
+
+/**
+ * `getJob` for founder-facing course paths: null when the job is missing or not theirs,
+ * and a 402 when it exists but the course has not been paid for.
+ */
+export async function getOpenJob(userId: string, reportId: string): Promise<CourseJob | null> {
+  const job = await getJob(userId, reportId);
+  if (job && !(await courseUnlocked(job))) throw new CourseError(COURSE_LOCKED_MESSAGE, 402);
+  return job;
+}
+
 /** A job whoever owns it. Admin-only: founder-facing callers go through `getJob`. */
 export async function getJobById(reportId: string): Promise<CourseJob | null> {
   const snap = await jobRef(reportId).get();
@@ -157,7 +180,7 @@ export async function listJobsForViewer(userId: string): Promise<CourseJob[]> {
  * paywall, and enrolled as 'admin'.
  */
 export async function startCourse(userId: string, reportId: string, opts: { createdBy?: string } = {}): Promise<CourseJob> {
-  if (!opts.createdBy && !(await courseAccess(userId))) throw new CourseError('Enroll in the course to unlock it.', 402);
+  if (!opts.createdBy && !(await courseAccess(userId))) throw new CourseError(COURSE_LOCKED_MESSAGE, 402);
 
   const report = await col('reports').doc(reportId).get();
   if (!report.exists || report.get('user_id') !== userId) throw new CourseError('Report not found.', 404);
@@ -485,7 +508,7 @@ export async function finishCourse(userId: string, reportId: string): Promise<Co
     }
     if (course.status !== 'published') await service.publishCourse(job.course_id);
 
-    const paid = (await entitlements(userId)).course;
+    const paid = await courseAccess(userId);
     const enrolled = await service.enroll({
       courseId: job.course_id,
       userId,

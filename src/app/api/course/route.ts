@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { sessionUserId } from '@/lib/account';
 import { publicJob } from '@/lib/gap-course/public-job';
-import { CourseError, finishCourse, getJob, startCourse, writeLesson } from '@/lib/gap-course/service';
+import { CourseError, finishCourse, getOpenJob, startCourse, writeLesson } from '@/lib/gap-course/service';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,8 +17,13 @@ export async function GET(request: Request) {
   if (!userId) return Response.json({ error: 'Sign in first.' }, { status: 401 });
   const reportId = ReportId.safeParse(new URL(request.url).searchParams.get('reportId'));
   if (!reportId.success) return Response.json({ error: 'Invalid report.' }, { status: 400 });
-  const job = await getJob(userId, reportId.data);
-  return Response.json({ job: job ? publicJob(job) : null });
+  try {
+    const job = await getOpenJob(userId, reportId.data);
+    return Response.json({ job: job ? publicJob(job) : null });
+  } catch (error) {
+    if (error instanceof CourseError) return Response.json({ error: error.message }, { status: error.status });
+    throw error;
+  }
 }
 
 const PostSchema = z.discriminatedUnion('op', [
@@ -44,6 +49,8 @@ export async function POST(request: Request) {
 
   try {
     const input = parsed.data;
+    // Writing and publishing lessons is the course itself: only once it is paid for.
+    if (input.op !== 'start') await getOpenJob(userId, input.reportId);
     const job =
       input.op === 'start'
         ? await startCourse(userId, input.reportId)

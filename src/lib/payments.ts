@@ -85,12 +85,22 @@ export async function reportAccess(userId: string): Promise<boolean> {
 }
 
 /**
- * Whether a founder may take their gap-closing course. Free for everyone for now — even
- * once Stripe is configured. Set `COURSE_PAYWALL=on` to require a paid 'course' purchase.
+ * Whether a founder has made the one-time payment the course sits behind: the full report
+ * (the $49 product). A 'course' purchase from before the course moved behind that payment
+ * counts too. The free version (score and readiness band) never includes the course, and
+ * there is no env switch that opens it to unpaid founders.
+ */
+export function paidForCourse(owned: Record<Product, boolean>): boolean {
+  return owned.report || owned.course;
+}
+
+/**
+ * Whether a founder may take their gap-closing course: only after the one-time payment.
+ * A course an admin builds for a founder from the console is a grant, checked by the
+ * course service (`courseUnlocked`), not here.
  */
 export async function courseAccess(userId: string): Promise<boolean> {
-  if (process.env.COURSE_PAYWALL !== 'on') return true;
-  return (await entitlements(userId)).course;
+  return paidForCourse(await entitlements(userId));
 }
 
 export async function recordPurchase(p: {

@@ -25,7 +25,7 @@ env:
     value: "prismscore:3f24759bc1d243ce7b01ae215bdef9f60342ca4bfa53766cdcb9005a2ac98366:summary|certificates,founderfit:2dead8a10b55fdd9a810fda2e9922ca00d23bd21cc39b4b394ec073d7966a886:summary|certificates,inkeep:215a6b43d68240c9f252de73bd628407f2d5626ebb76e84cb1123a09cc4d7824:certificates,inkguard:59279716f9362f2921a4427bd315a1bbd7fbf2ec0f799cff3b902182b6903ebd:certificates"
     availability: [RUNTIME]
   - variable: CONNECT_PEERS
-    value: "founderfit=https://founder-fit--founder-fit-6a455.us-east4.hosted.app,prismscore=https://www.prismscore.us"
+    value: "founderfit=https://morewerx.com,prismscore=https://www.prismscore.us"
     availability: [RUNTIME]
 
   # Payments (Stripe Checkout, ScienceWerx Stripe account). With STRIPE_SECRET_KEY set,

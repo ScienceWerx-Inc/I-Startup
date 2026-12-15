@@ -63,7 +63,10 @@ export function UnlockCard({
   );
 }
 
-/** Upsell for the gap-closing course, which ends in the 411 Certificate. */
+/**
+ * The gap-closing course, which ends in the 411 Certificate. It is not part of the free
+ * version: it starts after the one-time full-report payment, which this button starts.
+ */
 export function CourseOffer({
   price,
   owned,
@@ -122,9 +125,11 @@ export function CourseOffer({
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Button size="lg" onClick={onEnroll} disabled={busy}>
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <GraduationCap className="h-4 w-4" />}
-                Enroll in the course · {formatPrice(price)}
+                Unlock the full report and course · {formatPrice(price)}
               </Button>
-              <span className="text-xs text-mut">One-time payment{testMode ? ' · test mode, no card charged' : ''}</span>
+              <span className="text-xs text-mut">
+                One-time payment · the course starts after it{testMode ? ' · test mode, no card charged' : ''}
+              </span>
             </div>
           )}
         </div>

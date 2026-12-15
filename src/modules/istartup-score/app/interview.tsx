@@ -55,7 +55,8 @@ const noop = () => {};
 /**
  * The report as the shell shows it: score always, analysis behind the paywall, and below
  * it the gap-closing course — built the moment the report is saved when the founder has
- * course access (everyone while payments are off), otherwise offered for purchase.
+ * paid, otherwise offered with that same one-time full-report payment. The free version
+ * (score and band) never includes the course.
  */
 function GatedReport({ report, onEdit, onRestart }: ReportScreenProps) {
     const gate = useContext(GateContext);
@@ -87,13 +88,13 @@ function GatedReport({ report, onEdit, onRestart }: ReportScreenProps) {
                     <CourseBuilder reportId={reportId} onReady={noop} />
                 ) : (
                 <CourseOffer
-                    price={account.prices.course}
+                    price={account.prices.report}
                     owned={account.access.course}
                     email={user.email}
                     gapCount={Math.max(report.gaps.length, actionCount)}
-                    busy={buying === "course"}
+                    busy={buying === "report"}
                     testMode={testMode}
-                    onEnroll={() => checkout("course")}
+                    onEnroll={() => checkout("report")}
                 />
                 )}
                 </>

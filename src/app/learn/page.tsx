@@ -6,7 +6,7 @@ import { ArrowRight, Check, GraduationCap, Loader2 } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { sessionUserId } from '@/lib/account';
 import { companyForUser } from '@/lib/company';
-import { listJobsForViewer } from '@/lib/gap-course/service';
+import { courseUnlocked, listJobsForViewer, type CourseJob } from '@/lib/gap-course/service';
 import { listCourseCards } from '@/lib/gap-course/view';
 import { ConnectedApps } from '@/modules/connect/connected-apps';
 import { Eyebrow, Panel } from '@/modules/istartup-score/components/chrome';
@@ -18,10 +18,12 @@ export const metadata: Metadata = { title: 'My Courses · iStartup Score' };
 export default async function LearnPage() {
   const userId = await sessionUserId();
   if (!userId) redirect('/start');
-  const [cards, company] = await Promise.all([
-    listJobsForViewer(userId).then((jobs) => listCourseCards(jobs, userId)),
-    companyForUser(userId),
-  ]);
+  const [jobs, company] = await Promise.all([listJobsForViewer(userId), companyForUser(userId)]);
+  // The course starts only after the one-time payment: unpaid courses are not listed.
+  const open = await Promise.all(jobs.map(courseUnlocked));
+  const paid: CourseJob[] = jobs.filter((_, i) => open[i]);
+  const locked = jobs.length - paid.length;
+  const cards = await listCourseCards(paid, userId);
   // The lead still has co-founders who haven't joined: their courses wait on an invite.
   const waiting = company && company.lead_user_id === userId ? company.members.filter((m) => m.role === 'cofounder' && !m.user_id) : [];
 
@@ -52,7 +54,11 @@ export default async function LearnPage() {
         <Panel className="mt-8 text-center">
           <GraduationCap className="mx-auto h-8 w-8 text-brand" />
           <p className="mt-3 text-lg font-semibold text-ink">No courses yet</p>
-          <p className="mt-1 text-sm text-mut">Finish your assessment and your course is built from the results.</p>
+          <p className="mt-1 text-sm text-mut">
+            {locked > 0
+              ? 'The course starts after the one-time payment for the full report.'
+              : 'Finish your assessment and pay for the full report; the course starts after that payment.'}
+          </p>
           <Link href="/interview" className={buttonVariants({ className: 'mt-5' })}>
             Go to my assessment <ArrowRight className="h-4 w-4" />
           </Link>

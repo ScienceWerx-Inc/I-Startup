@@ -1,7 +1,7 @@
 import { lessonContentId, lmsRepos } from '@/brico/lms';
 import { col, isAlreadyExists, nowIso, rows } from '@/lib/db';
 
-import { CourseError, getJob, reportIdFor } from './service';
+import { CourseError, getOpenJob, reportIdFor } from './service';
 
 /**
  * The course score: each founder's FIRST answer to every lesson's checkpoint. The
@@ -32,7 +32,7 @@ export async function recordCheckpointAnswer(
   optionId: string,
 ): Promise<{ correct: boolean; recorded: boolean }> {
   const reportId = reportIdFor(courseId);
-  const job = reportId ? await getJob(userId, reportId) : null;
+  const job = reportId ? await getOpenJob(userId, reportId) : null;
   if (!job?.modules?.some((m) => m.lessons.some((l) => l.id === lessonId))) throw new CourseError('Lesson not found.', 404);
 
   const content = await lmsRepos().lessonContent.get(lessonContentId(lessonId));

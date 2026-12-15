@@ -14,7 +14,7 @@ import { ASSESSMENT_HREF, MY_ASSESSMENT_HREF, MY_COURSES_HREF, SIGN_IN_HREF, use
 export const NAV_LINKS = [
   { label: 'How It Works', href: '#how-it-works' },
   { label: 'Scoring', href: '#scoring' },
-  { label: 'Pricing', href: '#pricing' },
+  { label: 'Pricing', href: '/pricing' },
   { label: 'For Program Reviewers', href: '#reviewers' },
 ] as const;
 
@@ -37,7 +37,8 @@ export function SiteNav({ variant = 'landing', right }: { variant?: 'landing' | 
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
   const t = useTiming();
 
-  const hrefFor = (href: string) => (onLanding ? href : `/${href}`);
+  // Section anchors scroll on the landing page and lead back to it from elsewhere; pages are linked as they are.
+  const hrefFor = (href: string) => (href.startsWith('#') && !onLanding ? `/${href}` : href);
 
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 8);

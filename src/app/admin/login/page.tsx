@@ -48,10 +48,7 @@ function LoginForm() {
           <h1 className="mt-2 flex items-center gap-2 text-2xl font-semibold tracking-tight text-ink">
             <Lock className="h-5 w-5 text-brand" /> Sign in
           </h1>
-          <p className="mt-1.5 text-sm leading-relaxed text-mut">
-            Uses <span className="font-mono">ADMIN_USERNAME</span> /{' '}
-            <span className="font-mono">ADMIN_PASSWORD</span> from Vercel env.
-          </p>
+          <p className="mt-1.5 text-sm leading-relaxed text-mut">For program reviewers and administrators.</p>
           {error ? (
             <p className="mt-5 rounded-lg border border-risk/30 bg-risk-soft p-3.5 text-sm text-risk">
               {error}

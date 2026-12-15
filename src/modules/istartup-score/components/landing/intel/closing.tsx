@@ -71,21 +71,23 @@ function Backdrop({ on }: { on: boolean }) {
   );
 }
 
-export function Footer() {
+/** `onLanding`: section anchors scroll in place; elsewhere they lead back to the landing page. */
+export function Footer({ onLanding = true }: { onLanding?: boolean }) {
+  const at = (href: string) => (href.startsWith('#') && !onLanding ? `/${href}` : href);
   const groups = [
-    { title: 'Platform', links: NAV_LINKS.map((l) => ({ label: l.label, href: l.href })) },
+    { title: 'Platform', links: NAV_LINKS.map((l) => ({ label: l.label, href: at(l.href) })) },
     {
       title: 'For founders',
       links: [
         { label: 'Start your assessment', href: ASSESSMENT_HREF },
         { label: 'Sign in', href: SIGN_IN_HREF },
-        { label: 'FAQ', href: '#faq' },
+        { label: 'FAQ', href: at('#faq') },
       ],
     },
     {
       title: 'For program reviewers',
       links: [
-        { label: 'How reports are read', href: '#reviewers' },
+        { label: 'How reports are read', href: at('#reviewers') },
         { label: 'Reviewer sign in', href: REVIEWER_HREF },
       ],
     },

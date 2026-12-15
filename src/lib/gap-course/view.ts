@@ -11,7 +11,7 @@ import {
   type Progress,
 } from '@/features/lms/domain';
 
-import { getJob, getJobById, reportIdFor, type CourseJob } from './service';
+import { courseUnlocked, getJob, getJobById, reportIdFor, type CourseJob } from './service';
 import { certificateExpiry } from './shared';
 
 /** Everything a course page renders, for one founder. Null when it isn't theirs. */
@@ -34,11 +34,13 @@ const reportIdOf = (courseId: string) => {
  * A course as `userId` sees it: their own enrolment, progress and certificate, whether
  * they are the founder it was built for or a co-founder on the same company. A joined
  * member who isn't enrolled yet (they joined after it was published) is enrolled here.
+ * Null as well when the course has not been paid for (see `courseUnlocked`): every
+ * founder-facing page and API that reads lessons, quizzes or narration goes through here.
  */
 export async function getCourseView(userId: string, courseId: string): Promise<CourseView | null> {
   const reportId = reportIdOf(courseId);
   const job = reportId ? await getJob(userId, reportId) : null;
-  if (!job) return null;
+  if (!job || !(await courseUnlocked(job))) return null;
   const view = await loadCourseView(job, userId);
   if (job.status === 'ready' && view.course?.status === 'published' && !view.enrollment && job.user_id !== userId) {
     const enrolled = await lms().enroll({ courseId, userId, source: 'invite' });
